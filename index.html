@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Certificate Verification - Authentic Certificate Checker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e8ecf1 100%);
+            min-height: 100vh;
+            padding: 20px 15px 5px;
+            line-height: 1.5;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Animated background pattern */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(26, 26, 26, 0.03) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(26, 26, 26, 0.03) 0%, transparent 50%),
+                radial-gradient(circle at 40% 20%, rgba(26, 26, 26, 0.02) 0%, transparent 50%);
+            animation: backgroundMove 20s ease-in-out infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        @keyframes backgroundMove {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(-20px, -20px) scale(1.1); }
+        }
+
+        .wrapper {
+            max-width: 650px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .logo-container {
+            text-align: center;
+            margin-bottom: 15px;
+            padding: 10px 0;
+        }
+
+        .logo-container img {
+            max-width: 120px;
+            height: auto;
+            display: block;
+            margin: 0 auto;
+            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.1));
+        }
+
+        .header-section {
+            text-align: center;
+            margin-bottom: 25px;
+            padding: 30px 20px;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            border-radius: 16px;
+            color: white;
+            box-shadow: 
+                0 20px 60px rgba(0, 0, 0, 0.3),
+                0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+            position: relative;
+            overflow: hidden;
+            animation: headerFadeIn 0.8s ease-out;
+        }
+
+        .header-section::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+            animation: shimmer 3s ease-in-out infinite;
+        }
+
+        @keyframes shimmer {
+            0%, 100% { transform: translate(-50%, -50%) rotate(0deg); }
+            50% { transform: translate(-50%, -50%) rotate(180deg); }
+        }
+
+        @keyframes headerFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-30px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .header-section h1 {
+            font-size: 2em;
+            font-weight: 700;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+            position: relative;
+            z-index: 1;
+            background: linear-gradient(135deg, #ffffff 0%, rgba(255, 255, 255, 0.8) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: textGlow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes textGlow {
+            from { filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.3)); }
+            to { filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.5)); }
+        }
+
+        .header-section p {
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.95em;
+            font-weight: 300;
+            opacity: 0.95;
+            position: relative;
+            z-index: 1;
+        }
+
+        .verification-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 
+                0 8px 32px rgba(0, 0, 0, 0.1),
+                0 0 0 1px rgba(255, 255, 255, 0.5) inset;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            position: relative;
+            animation: cardSlideIn 0.6s ease-out 0.2s both;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .verification-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 
+                0 12px 40px rgba(0, 0, 0, 0.15),
+                0 0 0 1px rgba(255, 255, 255, 0.5) inset;
+        }
+
+        @keyframes cardSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .form-section {
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #2c3e50;
+            font-weight: 600;
+            font-size: 0.8em;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            transition: color 0.3s ease;
+        }
+
+        .form-group:focus-within label {
+            color: #1a1a1a;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-wrapper::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #1a1a1a, #2d2d2d);
+            transition: width 0.4s ease;
+            border-radius: 2px;
+        }
+
+        .form-group:focus-within .input-wrapper::after {
+            width: 100%;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e1e8ed;
+            border-radius: 12px;
+            font-size: 0.9em;
+            font-family: 'Poppins', sans-serif;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            background: linear-gradient(135deg, #fafbfc 0%, #ffffff 100%);
+            position: relative;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #1a1a1a;
+            background: #ffffff;
+            box-shadow: 
+                0 0 0 4px rgba(26, 26, 26, 0.1),
+                0 8px 24px rgba(0, 0, 0, 0.08);
+            transform: translateY(-2px);
+        }
+
+        .form-group input::placeholder {
+            color: #a0aec0;
+            font-weight: 400;
+            transition: opacity 0.3s ease;
+        }
+
+        .form-group input:focus::placeholder {
+            opacity: 0.5;
+        }
+
+        .verify-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #1a1a1a 0%, #000000 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 0.9em;
+            font-weight: 600;
+            font-family: 'Poppins', sans-serif;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 
+                0 4px 20px rgba(0, 0, 0, 0.3),
+                0 0 0 0 rgba(26, 26, 26, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .verify-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s ease, height 0.6s ease;
+        }
+
+        .verify-btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .verify-btn:hover {
+            background: linear-gradient(135deg, #000000 0%, #1a1a1a 100%);
+            transform: translateY(-3px);
+            box-shadow: 
+                0 8px 30px rgba(0, 0, 0, 0.4),
+                0 0 0 4px rgba(26, 26, 26, 0.1);
+        }
+
+        .verify-btn:active {
+            transform: translateY(-1px);
+            box-shadow: 
+                0 4px 15px rgba(0, 0, 0, 0.3),
+                0 0 0 2px rgba(26, 26, 26, 0.1);
+        }
+
+        .verify-btn span {
+            position: relative;
+            z-index: 1;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+            padding: 20px;
+        }
+
+        .loading.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .spinner {
+            border: 3px solid #f3f4f6;
+            border-top: 3px solid #1a1a1a;
+            border-right: 3px solid #1a1a1a;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 0.8s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+            margin: 0 auto 12px;
+            position: relative;
+        }
+
+        .spinner::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 20px;
+            height: 20px;
+            border: 2px solid transparent;
+            border-top: 2px solid #1a1a1a;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            animation: spin 0.6s linear infinite reverse;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading p {
+            color: #64748b;
+            font-weight: 500;
+            font-size: 0.85em;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 12px;
+            display: none;
+            animation: resultSlideIn 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            border-left: 4px solid;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .result::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, transparent 100%);
+            pointer-events: none;
+        }
+
+        @keyframes resultSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .result.show {
+            display: block;
+        }
+
+        .result.valid {
+            background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+            border-color: #22c55e;
+            color: #166534;
+            box-shadow: 
+                0 8px 24px rgba(34, 197, 94, 0.2),
+                0 0 0 1px rgba(34, 197, 94, 0.1) inset;
+        }
+
+        .result.invalid {
+            background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+            border-color: #ef4444;
+            color: #991b1b;
+            box-shadow: 
+                0 8px 24px rgba(239, 68, 68, 0.2),
+                0 0 0 1px rgba(239, 68, 68, 0.1) inset;
+        }
+
+        .result h3 {
+            margin-bottom: 12px;
+            font-size: 1.2em;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .result h3 span {
+            font-size: 1.2em;
+            animation: iconBounce 0.6s ease;
+        }
+
+        @keyframes iconBounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2) rotate(5deg); }
+        }
+
+        .result-details {
+            margin-top: 12px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .result-details p {
+            margin: 8px 0;
+            font-size: 0.85em;
+            line-height: 1.6;
+            animation: fadeInUp 0.4s ease backwards;
+        }
+
+        .result-details p:nth-child(1) { animation-delay: 0.1s; }
+        .result-details p:nth-child(2) { animation-delay: 0.2s; }
+        .result-details p:nth-child(3) { animation-delay: 0.3s; }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .certificate-info {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            padding: 18px;
+            border-radius: 12px;
+            margin-top: 15px;
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+            animation: fadeInUp 0.5s ease 0.2s both;
+        }
+
+        .certificate-info p {
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+            animation: none;
+        }
+
+        .certificate-info p:hover {
+            background: rgba(0, 0, 0, 0.02);
+            padding-left: 10px;
+            padding-right: 10px;
+            border-radius: 8px;
+        }
+
+        .certificate-info p:last-child {
+            border-bottom: none;
+        }
+
+        .certificate-info strong {
+            color: #1e293b;
+            font-weight: 600;
+            font-size: 0.8em;
+        }
+
+        .certificate-info span {
+            color: #475569;
+            text-align: right;
+            font-weight: 500;
+            font-size: 0.8em;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 15px;
+            margin-bottom: 0;
+            padding: 10px 15px 5px;
+            color: #64748b;
+            font-size: 0.75em;
+            opacity: 0.8;
+            transition: opacity 0.3s ease;
+        }
+
+        .footer:hover {
+            opacity: 1;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 15px 10px;
+            }
+
+            .header-section {
+                padding: 25px 15px;
+                margin-bottom: 20px;
+            }
+
+            .header-section h1 {
+                font-size: 1.6em;
+            }
+
+            .header-section p {
+                font-size: 0.85em;
+            }
+
+            .logo-container {
+                padding: 8px 0;
+                margin-bottom: 12px;
+            }
+
+            .logo-container img {
+                max-width: 100px;
+            }
+
+            .verification-card {
+                padding: 20px 15px;
+            }
+
+            .form-group input {
+                padding: 10px 14px;
+                font-size: 0.85em;
+            }
+
+            .verify-btn {
+                padding: 12px;
+                font-size: 0.85em;
+            }
+
+            .result {
+                padding: 15px;
+            }
+
+            .result h3 {
+                font-size: 1.1em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="wrapper">
+        <div class="logo-container">
+            <img src="GAH AWARD.png" alt="GAH Awards & Business Summit Logo" />
+        </div>
+        <div class="header-section">
+            <h1>Certificate Verification</h1>
+            <p>Verify the authenticity of your certificate</p>
+        </div>
+
+        <div class="verification-card">
+            <div class="form-section">
+                <form id="verifyForm">
+                    <div class="form-group">
+                        <label for="certificateId">Certificate ID / Verification Code</label>
+                        <div class="input-wrapper">
+                            <input 
+                                type="text" 
+                                id="certificateId" 
+                                name="certificateId" 
+                                placeholder="Enter your certificate ID or verification code"
+                                required
+                                autocomplete="off"
+                            >
+                        </div>
+                    </div>
+                    <button type="submit" class="verify-btn">
+                        <span>Verify Certificate</span>
+                    </button>
+                </form>
+            </div>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Verifying certificate...</p>
+            </div>
+
+            <div class="result" id="result">
+                <h3 id="resultTitle"></h3>
+                <div class="result-details" id="resultDetails"></div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>© 2025 Gah Certificate Verification System. All rights reserved.</p>
+        </div>
+    </div>
+
+    <script>
+        // Certificate database - In production, this would be on a server
+        // For now, you can add certificate IDs here
+        const certificateDatabase = {
+            // Example certificates - Replace with actual certificate data
+            'CERT-2024-001': {
+                valid: true,
+                holderName: 'John Doe',
+                issueDate: '2024-01-15',
+                certificateType: 'Professional Certification',
+                issuer: 'GAH Awards'
+            },
+            'CERT-2024-002': {
+                valid: true,
+                holderName: 'Jane Smith',
+                issueDate: '2024-02-20',
+                certificateType: 'Professional Certification',
+                issuer: 'GAH Awards'
+            },
+            'ABC123': {
+                valid: true,
+                holderName: 'Sample Certificate',
+                issueDate: '2024-03-10',
+                certificateType: 'Professional Certification',
+                issuer: 'GAH Awards'
+            },
+            'GAH/2025/CE-001': {
+                valid: true,
+                holderName: 'ENGR. ANTHONY (TONY) ATTAH',
+                issueDate: '28-10-2025',
+                certificateType: 'GAH - CLEAN ENERGY CHAMPIONAWARD 2025',
+                issuer: 'GAH Awards'
+            }
+            // Add more certificates here as needed
+        };
+
+        // Handle form submission
+        document.getElementById('verifyForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const certificateId = document.getElementById('certificateId').value.trim().toUpperCase();
+            const resultDiv = document.getElementById('result');
+            const loadingDiv = document.getElementById('loading');
+            const resultTitle = document.getElementById('resultTitle');
+            const resultDetails = document.getElementById('resultDetails');
+
+            // Show loading
+            loadingDiv.classList.add('show');
+            resultDiv.classList.remove('show');
+
+            // Simulate API call delay
+            setTimeout(() => {
+                loadingDiv.classList.remove('show');
+                
+                // Check certificate
+                const certificate = certificateDatabase[certificateId];
+
+                if (certificate && certificate.valid) {
+                    // Valid certificate
+                    resultDiv.className = 'result show valid';
+                    resultTitle.innerHTML = '<span>✓</span> Certificate Verified - Authentic';
+                    resultDetails.innerHTML = `
+                        <p style="font-weight: 500; margin-bottom: 12px;">This certificate is authentic and has been verified in our system.</p>
+                        <div class="certificate-info">
+                            <p>
+                                <strong>Certificate ID</strong>
+                                <span>${certificateId}</span>
+                            </p>
+                            <p>
+                                <strong>Holder Name</strong>
+                                <span>${certificate.holderName}</span>
+                            </p>
+                            <p>
+                                <strong>Issue Date</strong>
+                                <span>${certificate.issueDate}</span>
+                            </p>
+                            <p>
+                                <strong>Certificate Type</strong>
+                                <span>${certificate.certificateType}</span>
+                            </p>
+                            <p>
+                                <strong>Issued By</strong>
+                                <span>${certificate.issuer}</span>
+                            </p>
+                        </div>
+                    `;
+                } else {
+                    // Invalid certificate
+                    resultDiv.className = 'result show invalid';
+                    resultTitle.innerHTML = '<span>✗</span> Certificate Not Found';
+                    resultDetails.innerHTML = `
+                        <p>The certificate ID <strong>${certificateId}</strong> was not found in our database.</p>
+                        <p style="margin-top: 15px;">Please verify that you have entered the correct certificate ID or verification code.</p>
+                        <p style="margin-top: 15px;">If you believe this is an error, please contact the issuing organization.</p>
+                    `;
+                }
+
+                // Scroll to result
+                resultDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 1000);
+        });
+
+        // Allow Enter key to submit
+        document.getElementById('certificateId').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                document.getElementById('verifyForm').dispatchEvent(new Event('submit'));
+            }
+        });
+
+        // Check for certificate ID in URL parameter (for direct links/QR codes)
+        function getUrlParameter(name) {
+            name = name.replace(/[\[]/, '\\[').replace(/[\]]/, '\\]');
+            const regex = new RegExp('[\\?&]' + name + '=([^&#]*)');
+            const results = regex.exec(location.search);
+            return results === null ? '' : decodeURIComponent(results[1].replace(/\+/g, ' '));
+        }
+
+        // Auto-verify if certificate ID is in URL
+        window.addEventListener('DOMContentLoaded', function() {
+            const certIdFromUrl = getUrlParameter('cert');
+            if (certIdFromUrl) {
+                document.getElementById('certificateId').value = certIdFromUrl;
+                // Auto-submit the form
+                document.getElementById('verifyForm').dispatchEvent(new Event('submit'));
+            }
+        });
+    </script>
+</body>
+</html>
